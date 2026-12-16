@@ -1,0 +1,34 @@
+{
+  "name": "tab-session-saver",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chrome, Edge and Brave extension to save, search, restore, export and autosave tab sessions with tab groups. Local-only, no tracking.",
+  "keywords": [
+    "chrome-extension",
+    "manifest-v3",
+    "tab-manager",
+    "session-manager",
+    "tabs",
+    "tab-groups",
+    "productivity"
+  ],
+  "homepage": "https://github.com/asimcreative/tab-session-saver#readme",
+  "bugs": {
+    "url": "https://github.com/asimcreative/tab-session-saver/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asimcreative/tab-session-saver.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Muhammad Asim Saleem",
+    "url": "https://www.asimsaleem.dev"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\""
+  }
+}
