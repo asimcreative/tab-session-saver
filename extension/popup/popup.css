@@ -46,6 +46,25 @@ body {
   border: 1px solid var(--border);
 }
 
+.alert {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  color: var(--danger);
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.alert[hidden] {
+  display: none;
+}
+
+.alert p {
+  margin: 0 0 4px;
+}
+
 .save-row {
   display: flex;
   align-items: center;

@@ -11,6 +11,39 @@ const Settings = self.TabSettings;
 const Browser = self.TabBrowser;
 
 const ALARM = 'autosave';
+const TITLE = 'Tab Session Saver';
+const ERROR_COLOR = '#d93025';
+
+/**
+ * Records a failed save (for example "storage is full") so the popup can
+ * explain it, and marks the toolbar icon with "!" so it is noticed even when
+ * the failure came from a background autosave.
+ */
+async function reportSaveError(error, source) {
+  console.warn(`${TITLE}: ${source} failed:`, error && error.message);
+  if (!Settings.isStorageError(error)) return false;
+  try {
+    const flag = await Settings.recordStorageError(error, source);
+    await chrome.action.setBadgeBackgroundColor({ color: ERROR_COLOR });
+    await chrome.action.setBadgeText({ text: '!' });
+    await chrome.action.setTitle({ title: `${TITLE}: ${Settings.storageErrorText(flag)}` });
+  } catch (e) {
+    console.error(`${TITLE}: could not record the save error`, e);
+  }
+  return true;
+}
+
+/** Clears the warning after a save went through. */
+async function clearSaveError() {
+  try {
+    if (!(await Settings.getStorageError())) return;
+    await Settings.clearStorageError();
+    await chrome.action.setBadgeText({ text: '' });
+    await chrome.action.setTitle({ title: TITLE });
+  } catch (e) {
+    /* nothing to clear */
+  }
+}
 
 async function syncAlarm() {
   const settings = await Settings.getSettings();
@@ -28,20 +61,29 @@ async function syncAlarm() {
   return chrome.alarms.get(ALARM);
 }
 
-/** Saves an automatic snapshot unless nothing changed since the last one. */
+/**
+ * Saves an automatic snapshot unless nothing changed since the last one.
+ * A failure (such as a full storage quota) is reported, then rethrown.
+ */
 async function autosave(now) {
-  const ts = now || Date.now();
-  const settings = await Settings.getSettings();
-  const windows = await Browser.captureWindows(settings.autosaveScope);
-  if (!windows.length) return { saved: false, reason: 'No tabs to save.' };
-  const snapshot = S.createSession({ windows, kind: 'auto', now: ts });
-  let changed = false;
-  await Settings.updateSessions((list) => {
-    const result = S.addAutosave(list, snapshot, settings.autosaveLimit, ts);
-    changed = result.changed;
-    return result.sessions;
-  });
-  return { saved: changed, reason: changed ? '' : 'Nothing changed since the last autosave.' };
+  try {
+    const ts = now || Date.now();
+    const settings = await Settings.getSettings();
+    const windows = await Browser.captureWindows(settings.autosaveScope);
+    if (!windows.length) return { saved: false, reason: 'No tabs to save.' };
+    const snapshot = S.createSession({ windows, kind: 'auto', now: ts });
+    let changed = false;
+    await Settings.updateSessions((list) => {
+      const result = S.addAutosave(list, snapshot, settings.autosaveLimit, ts);
+      changed = result.changed;
+      return result.sessions;
+    });
+    await clearSaveError();
+    return { saved: changed, reason: changed ? '' : 'Nothing changed since the last autosave.' };
+  } catch (error) {
+    await reportSaveError(error, 'autosave');
+    throw error;
+  }
 }
 
 async function saveWindow(windowId, name) {
@@ -49,6 +91,7 @@ async function saveWindow(windowId, name) {
   if (!windows.length) throw new Error('This window has no tabs to save.');
   const session = S.createSession({ windows, name });
   await Settings.updateSessions((list) => S.addSession(list, session));
+  await clearSaveError();
   return { id: session.id };
 }
 
@@ -99,13 +142,19 @@ chrome.runtime.onStartup.addListener(() => {
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
+  // The popup or options page cleared the warning (sessions were deleted).
+  if (area === 'session' && changes[Settings.ERROR_KEY] && !changes[Settings.ERROR_KEY].newValue) {
+    chrome.action.setBadgeText({ text: '' }).catch(() => {});
+    chrome.action.setTitle({ title: TITLE }).catch(() => {});
+  }
   if (area !== 'local' || !changes.settings) return;
   syncAlarm();
   const limit = Settings.normalizeSettings(changes.settings.newValue).autosaveLimit;
-  Settings.updateSessions((list) => S.pruneAutosaves(list, limit));
+  Settings.updateSessions((list) => S.pruneAutosaves(list, limit)).catch((error) => reportSaveError(error, 'options'));
 });
 
 chrome.alarms.onAlarm.addListener((alarm) => {
+  // autosave() has already recorded and flagged the error; nothing to add.
   if (alarm.name === ALARM) autosave().catch(() => {});
 });
 
@@ -113,7 +162,8 @@ chrome.commands.onCommand.addListener((command, tab) => {
   if (command !== 'save-window') return;
   saveWindow(tab ? tab.windowId : undefined).then(
     () => flash(tab, true),
-    () => flash(tab, false)
+    // A storage error keeps its "!" on the icon until a save works again.
+    (error) => reportSaveError(error, 'shortcut').then((flagged) => flagged || flash(tab, false))
   );
 });
 
