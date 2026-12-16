@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## 1.0.1 - 2026-12-16
+
+### Fixed
+
+- Saves that went over the `chrome.storage.local` quota (`QUOTA_BYTES quota exceeded`) were not handled: autosave errors were swallowed, so snapshots stopped without any sign. Failed writes now become a clear "Storage is full" error. Autosave and the save-window shortcut record it and mark the toolbar icon with a red **!**; the popup shows the message with a link to the storage options, and clears it once a save works again or sessions are deleted.
+- Errors from saving in the popup (save, rename, delete, undo), from changing settings and from deleting sessions on the options page are shown instead of being left as unhandled promise rejections.
+
+### Changed
+
+- The "save the current window" shortcut is now <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>. <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> is also used by Dark Mode Everywhere Lite, and Chrome gives a suggested key to only one extension. Existing installs keep whatever key Chrome already assigned; change it at `chrome://extensions/shortcuts`.
+
+### Added
+
+- Tests for the storage-full path (a fake storage area that rejects with the quota error) and a manifest test for the version and shortcuts.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added

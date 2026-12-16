@@ -2,6 +2,8 @@
  * Autosave settings and the storage helpers used by every extension page.
  * Everything lives in chrome.storage.local under two keys:
  *   sessions: Session[]   settings: Settings
+ * The last failed write is flagged in chrome.storage.session (storageError),
+ * so the popup can show it even when the failure happened in the background.
  */
 (function (root, factory) {
   const api = factory();
@@ -42,13 +44,82 @@
     return storage || chrome.storage.local;
   }
 
+  // -------------------------------------------------------------------------
+  // Write errors. chrome.storage.local holds about 10 MB (QUOTA_BYTES); a
+  // write over it rejects with "QUOTA_BYTES quota exceeded", the same text
+  // callback-style code would find in chrome.runtime.lastError.
+  // -------------------------------------------------------------------------
+
+  const STORAGE_FULL_MESSAGE =
+    'Storage is full, so this could not be saved. Delete old sessions or keep fewer autosaves (Options), then try again.';
+  const ERROR_KEY = 'storageError';
+
+  function errorText(error) {
+    if (!error) return '';
+    if (typeof error === 'string') return error;
+    return String(error.message || error);
+  }
+
+  function isQuotaError(error) {
+    return /quota/i.test(errorText(error));
+  }
+
+  /** Wraps a storage failure in an Error with a message people can act on. */
+  function toStorageError(error) {
+    const quota = isQuotaError(error);
+    const wrapped = new Error(quota ? STORAGE_FULL_MESSAGE : `Could not save to browser storage: ${errorText(error) || 'unknown error'}.`);
+    wrapped.quota = quota;
+    wrapped.cause = error;
+    return wrapped;
+  }
+
+  /** True for errors that came from a storage write (see write below). */
+  function isStorageError(error) {
+    return !!error && typeof error.quota === 'boolean';
+  }
+
+  async function write(values, storage) {
+    try {
+      await area(storage).set(values);
+    } catch (error) {
+      throw toStorageError(error);
+    }
+  }
+
+  // The flag lives in session storage (memory only, its own quota), so it can
+  // still be written when local storage is full.
+  function flagArea(storage) {
+    return storage || chrome.storage.session || chrome.storage.local;
+  }
+
+  async function recordStorageError(error, source, now, storage) {
+    const flag = { message: errorText(error), quota: !!(error && error.quota), source, at: now || Date.now() };
+    await flagArea(storage).set({ [ERROR_KEY]: flag });
+    return flag;
+  }
+
+  async function getStorageError(storage) {
+    const result = await flagArea(storage).get({ [ERROR_KEY]: null });
+    return result[ERROR_KEY] || null;
+  }
+
+  async function clearStorageError(storage) {
+    await flagArea(storage).remove(ERROR_KEY);
+  }
+
+  function storageErrorText(flag) {
+    if (!flag) return '';
+    const what = flag.source === 'autosave' ? 'Autosave failed.' : flag.source === 'shortcut' ? 'Saving with the shortcut failed.' : 'Saving failed.';
+    return `${what} ${flag.message}`;
+  }
+
   async function getSessions(storage) {
     const { sessions } = await area(storage).get({ sessions: [] });
     return Array.isArray(sessions) ? sessions : [];
   }
 
   async function setSessions(sessions, storage) {
-    await area(storage).set({ sessions });
+    await write({ sessions }, storage);
     return sessions;
   }
 
@@ -69,7 +140,7 @@
 
   async function setSettings(values, storage) {
     const settings = normalizeSettings(values);
-    await area(storage).set({ settings });
+    await write({ settings }, storage);
     return settings;
   }
 
@@ -83,6 +154,15 @@
     setSessions,
     updateSessions,
     getSettings,
-    setSettings
+    setSettings,
+    STORAGE_FULL_MESSAGE,
+    ERROR_KEY,
+    isQuotaError,
+    isStorageError,
+    toStorageError,
+    recordStorageError,
+    getStorageError,
+    clearStorageError,
+    storageErrorText
   };
 });

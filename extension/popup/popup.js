@@ -93,6 +93,21 @@
     toastTimer = setTimeout(() => (box.hidden = true), opts.action ? 6000 : 3500);
   }
 
+  /** Shows (or hides) the warning about the last failed save. */
+  function showStorageError(flag) {
+    const text = Settings.storageErrorText(flag);
+    $('storage-error-text').textContent = text;
+    $('storage-error').hidden = !text;
+  }
+
+  async function refreshStorageError() {
+    try {
+      showStorageError(await Settings.getStorageError());
+    } catch (e) {
+      showStorageError(null);
+    }
+  }
+
   function send(message) {
     return chrome.runtime.sendMessage(message).then((reply) => {
       if (!reply || !reply.ok) throw new Error((reply && reply.error) || 'No reply from the extension.');
@@ -205,8 +220,7 @@
         done = true;
         state.renaming = null;
         if (save && input.value.trim() && input.value.trim() !== session.name) {
-          await commit((list) => S.renameSession(list, session.id, input.value));
-          toast('Renamed.');
+          if (await commit((list) => S.renameSession(list, session.id, input.value))) toast('Renamed.');
         } else {
           render();
         }
@@ -325,10 +339,29 @@
   // Actions
   // -------------------------------------------------------------------------
 
+  /**
+   * Saves a change to the session list. Returns false (after telling the
+   * user why) when the write fails, for example because storage is full.
+   */
   async function commit(fn) {
-    state.sessions = await Settings.updateSessions(fn);
+    try {
+      state.sessions = await Settings.updateSessions(fn);
+    } catch (error) {
+      if (Settings.isStorageError(error)) {
+        const flag = await Settings.recordStorageError(error, 'popup').catch(() => null);
+        showStorageError(flag);
+      }
+      render();
+      toast(error.message, { error: true });
+      return false;
+    }
     render();
     renderUsage();
+    if (!$('storage-error').hidden) {
+      await Settings.clearStorageError().catch(() => {});
+      showStorageError(null);
+    }
+    return true;
   }
 
   async function save(event) {
@@ -340,7 +373,7 @@
       const windows = await Browser.captureWindows(scope, state.windowId);
       if (!windows.length) throw new Error('There are no tabs to save here.');
       const session = S.createSession({ windows, name: $('name').value });
-      await commit((list) => S.addSession(list, session));
+      if (!(await commit((list) => S.addSession(list, session)))) return;
       $('name').value = '';
       state.filter = state.filter === 'auto' ? 'all' : state.filter;
       syncFilterButtons();
@@ -385,12 +418,12 @@
     const nextFocus = document.querySelector(`.session[data-id="${session.id}"]`);
     const sibling = nextFocus && (nextFocus.nextElementSibling || nextFocus.previousElementSibling);
     const siblingId = sibling && sibling.dataset.id;
-    await commit((list) => S.deleteSession(list, session.id));
+    if (!(await commit((list) => S.deleteSession(list, session.id)))) return;
     const target = siblingId && document.querySelector(`.session[data-id="${siblingId}"] .delete`);
     if (target) target.focus();
     else $('search').focus();
     toast(`Deleted "${session.name}".`, {
-      action: () => commit((list) => S.addSession(list, session)).then(() => toast('Restored to the list.'))
+      action: () => commit((list) => S.addSession(list, session)).then((ok) => ok && toast('Restored to the list.'))
     });
   }
 
@@ -435,8 +468,10 @@
       }
     });
     $('open-options').addEventListener('click', () => chrome.runtime.openOptionsPage());
+    $('storage-error-options').addEventListener('click', () => chrome.runtime.openOptionsPage());
     $('theme').addEventListener('click', () => updateThemeButton(Theme.next()));
     chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'session' && changes[Settings.ERROR_KEY]) showStorageError(changes[Settings.ERROR_KEY].newValue);
       if (area === 'local' && changes.sessions && state.renaming === null) {
         state.sessions = S.sortSessions(changes.sessions.newValue || []);
         render();
@@ -453,7 +488,7 @@
     state.windowId = Number.isInteger(param) && param > 0 ? param : (await chrome.windows.getCurrent()).id;
     state.sessions = S.sortSessions(await Settings.getSessions());
     render();
-    await Promise.all([renderUsage(), renderCounters()]);
+    await Promise.all([renderUsage(), renderCounters(), refreshStorageError()]);
     document.body.dataset.ready = 'true';
   }
 

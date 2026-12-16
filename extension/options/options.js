@@ -35,7 +35,14 @@
   }
 
   async function onChange() {
-    const settings = await Settings.setSettings(readForm());
+    let settings;
+    try {
+      settings = await Settings.setSettings(readForm());
+    } catch (error) {
+      clearTimeout(savedTimer);
+      $('saved').textContent = error.message;
+      return;
+    }
     fillForm(settings);
     flashSaved();
     // The service worker reschedules the alarm; give it a moment.
@@ -128,7 +135,13 @@
       }
       button.dataset.confirm = '';
       button.textContent = label;
-      await action();
+      try {
+        await action();
+        // There is room again, so drop the "storage is full" warning.
+        await Settings.clearStorageError().catch(() => {});
+      } catch (error) {
+        $('clear-result').textContent = error.message;
+      }
       showUsage();
     });
   }
