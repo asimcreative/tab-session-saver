@@ -14,14 +14,14 @@ Too many tabs for today, but you will need them tomorrow? Save the window, close
 
 ## Features
 
-- **Save** the current window or all windows as a named session (the name is optional; a date is used otherwise). Shortcut: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> saves the current window without opening the popup.
+- **Save** the current window or all windows as a named session (the name is optional; a date is used otherwise). Shortcut: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> saves the current window without opening the popup. You can change both shortcuts at `chrome://extensions/shortcuts`.
 - **Restore** a session into new windows, one browser window per saved window, with pinned tabs and **tab groups** (title, colour, collapsed state).
 - **Restore a single tab** into the current window, or one window of a multi-window session.
 - **Search** across session names, tab titles and URLs; matching tabs are highlighted. Press <kbd>/</kbd> to jump to the search box.
 - **Filter** saved sessions and autosaves, **rename** inline (<kbd>Enter</kbd> saves, <kbd>Esc</kbd> cancels) and **delete with undo**.
 - **Periodic autosave** with the alarms API: every 5 minutes to 2 hours, of the last used window or all windows, keeping only the last N autosaves (1 to 50). Identical snapshots are not stored twice.
 - **Export** all sessions to JSON and **import** them back. Plain text lists of URLs (`url` or `url | title` per line, blank lines between windows) import too.
-- Storage usage at a glance, plus one-click cleanup of autosaves.
+- Storage usage at a glance, plus one-click cleanup of autosaves. Chrome gives extension storage about 10 MB; if a save or an autosave does not fit, the toolbar icon shows a red **!** and the popup explains that storage is full and that deleting old sessions (or keeping fewer autosaves) frees space.
 - Light, dark or system theme, full keyboard support. Open the popup with <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>.
 
 ### Why autosave instead of "save on close"?
@@ -63,7 +63,7 @@ Requires Node.js 22 or newer.
 npm install
 npm test        # unit tests (node:test) for the session model, import/export and settings
 npm run smoke   # loads the extension in Chromium with Playwright and runs the full save/restore flow
-npm run zip     # packs extension/ into dist/tab-session-saver-1.0.0.zip
+npm run zip     # packs extension/ into dist/tab-session-saver-1.0.1.zip
 npm run icons   # re-renders the PNG icons from assets/icon.svg
 ```
 
