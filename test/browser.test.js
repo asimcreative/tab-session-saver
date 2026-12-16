@@ -33,7 +33,7 @@ function fakeChrome() {
       async create(props) {
         const win = { id: nextId++, type: 'normal', focused: !!props.focused };
         windows.set(win.id, win);
-        const tab = addTab(win.id, {});
+        const tab = addTab(win.id, { url: props.url });
         log.push(['windows.create', win.id]);
         return { ...win, tabs: [{ ...tab }] };
       },
@@ -124,7 +124,7 @@ test('captureWindows reads tabs and their groups from a window', async () => {
   ]);
 });
 
-test('restoreWindow opens tabs in a new window, drops the blank tab and rebuilds groups', async () => {
+test('restoreWindow opens tabs in a new window, keeps pins and rebuilds groups', async () => {
   const chrome = (globalThis.chrome = fakeChrome());
   const win = {
     tabs: [
@@ -165,4 +165,16 @@ test('restoreSession opens one window per saved window and focuses the first', a
 test('openTab refuses addresses an extension may not open', async () => {
   globalThis.chrome = fakeChrome();
   await assert.rejects(Browser.openTab({ url: 'javascript:alert(1)' }, 1), /cannot be opened/);
+});
+
+test('a saved window with nothing restorable does not open an empty window', async () => {
+  const chrome = (globalThis.chrome = fakeChrome());
+  const result = await Browser.restoreSession({
+    windows: [
+      { tabs: [{ url: 'file:///C:/a.txt', title: 'A', pinned: false, groupId: null }], groups: [] },
+      { tabs: [{ url: 'https://ok.dev/', title: 'OK', pinned: false, groupId: null }], groups: [] }
+    ]
+  });
+  assert.deepEqual(result, { windows: 1, opened: 1, failed: 1 });
+  assert.equal(chrome.log.filter((e) => e[0] === 'windows.create').length, 1);
 });

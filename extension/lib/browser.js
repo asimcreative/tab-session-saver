@@ -58,49 +58,57 @@
     }
   }
 
-  /** Opens one saved window as a new browser window. Returns { windowId, opened, failed }. */
+  /**
+   * Opens one saved window as a new browser window. The window is created
+   * with the first tab that opens, so a window whose tabs all fail (for
+   * example file:// pages without file access) never appears empty.
+   * Returns { windowId, opened, failed }; windowId is null if nothing opened.
+   */
   async function restoreWindow(win, focused) {
-    const tabs = win.tabs;
-    const created = await chrome.windows.create({ focused, type: 'normal' });
-    const windowId = created.id;
-    const blankTabId = created.tabs && created.tabs[0] ? created.tabs[0].id : null;
+    let windowId = null;
     const createdIds = [];
     let failed = 0;
-    for (const tab of tabs) {
+    for (const tab of win.tabs) {
       if (!S.isRestorableUrl(tab.url)) {
         createdIds.push(null);
         failed++;
         continue;
       }
       try {
-        const opened = await chrome.tabs.create({ windowId, url: tab.url, pinned: !!tab.pinned, active: false });
-        createdIds.push(opened.id);
+        if (windowId === null) {
+          const created = await chrome.windows.create({ focused, type: 'normal', url: tab.url });
+          windowId = created.id;
+          const first = created.tabs[0];
+          if (tab.pinned) await chrome.tabs.update(first.id, { pinned: true });
+          createdIds.push(first.id);
+        } else {
+          const opened = await chrome.tabs.create({ windowId, url: tab.url, pinned: !!tab.pinned, active: false });
+          createdIds.push(opened.id);
+        }
       } catch (e) {
         createdIds.push(null);
         failed++;
       }
     }
-    const opened = createdIds.filter((id) => id !== null);
-    if (opened.length && blankTabId !== null) {
-      await chrome.tabs.update(opened[0], { active: true });
-      await chrome.tabs.remove(blankTabId).catch(() => {});
-    }
+    if (windowId === null) return { windowId: null, opened: 0, failed };
     await regroup(win, createdIds, windowId);
-    return { windowId, opened: opened.length, failed };
+    return { windowId, opened: createdIds.filter((id) => id !== null).length, failed };
   }
 
   /** Opens every window of a session; the first one gets focus. */
   async function restoreSession(session) {
     const result = { windows: 0, opened: 0, failed: 0 };
     let firstWindowId = null;
-    for (const [i, win] of session.windows.entries()) {
-      const r = await restoreWindow(win, i === 0);
-      if (firstWindowId === null) firstWindowId = r.windowId;
-      result.windows++;
+    for (const win of session.windows) {
+      const r = await restoreWindow(win, firstWindowId === null);
+      if (r.windowId !== null) {
+        if (firstWindowId === null) firstWindowId = r.windowId;
+        result.windows++;
+      }
       result.opened += r.opened;
       result.failed += r.failed;
     }
-    if (firstWindowId !== null && session.windows.length > 1) {
+    if (firstWindowId !== null && result.windows > 1) {
       await chrome.windows.update(firstWindowId, { focused: true }).catch(() => {});
     }
     return result;
