@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tab Session Saver options</title>
+    <script src="../ui/theme.js"></script>
+    <link rel="stylesheet" href="../ui/base.css" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <img src="../icons/icon-48.png" width="40" height="40" alt="" />
+        <div>
+          <h1>Tab Session Saver</h1>
+          <p class="sub">Autosave, backups and storage. Changes are saved right away.</p>
+        </div>
+        <p id="saved" class="saved" role="status" aria-live="polite"></p>
+      </header>
+
+      <div class="grid">
+        <form id="form" class="card" novalidate>
+          <h2>Autosave</h2>
+          <p class="muted small intro">
+            Browsers do not give extensions a reliable moment to save when they close, so the extension takes a snapshot
+            on a timer instead. A snapshot that matches the previous one is not stored twice.
+          </p>
+
+          <fieldset>
+            <label class="switch">
+              <input type="checkbox" name="autosave" />
+              <span class="track" aria-hidden="true"></span>
+              <span>Save a snapshot automatically</span>
+            </label>
+          </fieldset>
+
+          <fieldset class="fields">
+            <label class="inline-field" for="autosaveMinutes">Every
+              <select id="autosaveMinutes" name="autosaveMinutes">
+                <option value="5">5 minutes</option>
+                <option value="10">10 minutes</option>
+                <option value="15">15 minutes</option>
+                <option value="30">30 minutes</option>
+                <option value="60">hour</option>
+                <option value="120">2 hours</option>
+              </select>
+            </label>
+            <label class="inline-field" for="autosaveLimit">Keep the last
+              <input id="autosaveLimit" name="autosaveLimit" type="number" min="1" max="50" step="1" inputmode="numeric" />
+              autosaves
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>What to save</legend>
+            <label class="choice">
+              <input type="radio" name="autosaveScope" value="window" />
+              <span><strong>Current window</strong> The window you used last.</span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="autosaveScope" value="all" />
+              <span><strong>All windows</strong> Every normal browser window.</span>
+            </label>
+          </fieldset>
+
+          <div class="row">
+            <button id="autosave-now" class="btn" type="button">Autosave now</button>
+            <span id="next-run" class="muted small"></span>
+          </div>
+        </form>
+
+        <aside class="side">
+          <section class="card">
+            <h2>Backup</h2>
+            <p class="muted small intro">Export every session to a JSON file, or import one. Plain text lists of URLs (one per line, or <code>url | title</code>) work too.</p>
+            <div class="row">
+              <button id="export" class="btn btn-primary" type="button">Export JSON</button>
+              <input id="import-file" class="sr-only" type="file" accept=".json,.txt,application/json,text/plain" />
+              <label class="btn" for="import-file">Import file</label>
+            </div>
+            <p id="import-result" class="small" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="card">
+            <h2>Storage</h2>
+            <p id="usage" class="muted">Checking…</p>
+            <div class="row">
+              <button id="clear-auto" class="btn" type="button">Delete autosaves</button>
+              <button id="clear-all" class="btn btn-danger" type="button">Delete everything</button>
+            </div>
+            <p id="clear-result" class="small" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="card">
+            <h2>Appearance</h2>
+            <label class="inline-field" for="theme">Theme
+              <select id="theme">
+                <option value="system">Match system</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </label>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="foot">
+        <span class="credit">Developed by <a href="https://www.asimsaleem.dev" target="_blank" rel="noopener">Asim Saleem</a></span>
+        <a class="credit" href="https://github.com/asimcreative/tab-session-saver" target="_blank" rel="noopener">Source code</a>
+      </footer>
+    </div>
+
+    <script src="../lib/sessions.js"></script>
+    <script src="../lib/settings.js"></script>
+    <script src="../lib/transfer.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>
