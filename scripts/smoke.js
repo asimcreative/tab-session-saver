@@ -192,6 +192,30 @@ async function main() {
     assert.equal(await popup.locator('.session').count(), 2);
     console.log('delete + undo: ok');
 
+    // Storage full: make local writes fail the way Chrome does over the quota
+    const failed = await worker.evaluate(async () => {
+      const area = chrome.storage.local;
+      self.realSet = area.set;
+      area.set = () => Promise.reject(new Error('QUOTA_BYTES quota exceeded'));
+      try {
+        await autosave();
+        return 'saved';
+      } catch (error) {
+        return error.message;
+      }
+    });
+    assert.match(failed, /^Storage is full/);
+    await popup.waitForSelector('#storage-error:not([hidden])');
+    assert.match(await popup.textContent('#storage-error-text'), /^Autosave failed\. Storage is full/);
+    assert.equal(await worker.evaluate(() => chrome.action.getBadgeText({})), '!');
+    await worker.evaluate(async () => {
+      chrome.storage.local.set = self.realSet;
+      await autosave();
+    });
+    await popup.waitForSelector('#storage-error', { state: 'hidden' });
+    assert.equal(await worker.evaluate(() => chrome.action.getBadgeText({})), '');
+    console.log('storage full: autosave error shown in the popup and on the icon, cleared after the next save');
+
     // Options: interval and limit, export, import
     const options = await context.newPage();
     await options.goto(`chrome-extension://${extensionId}/options/options.html`);
