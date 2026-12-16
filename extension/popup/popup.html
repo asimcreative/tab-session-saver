@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tab Session Saver</title>
+    <script src="../ui/theme.js"></script>
+    <link rel="stylesheet" href="../ui/base.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="top">
+      <img class="logo" src="../icons/icon-32.png" width="24" height="24" alt="" />
+      <h1>Tab Session Saver</h1>
+      <button id="theme" class="icon-btn" type="button" title="Theme: system" aria-label="Theme: system">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5" />
+          <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+        </svg>
+      </button>
+      <button id="open-options" class="icon-btn" type="button" title="Options, autosave, import and export" aria-label="Options, autosave, import and export">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+          <circle cx="16" cy="7" r="2" />
+          <circle cx="10" cy="17" r="2" />
+        </svg>
+      </button>
+    </header>
+
+    <form id="save-form" class="save" autocomplete="off">
+      <label for="name" class="sr-only">Session name</label>
+      <input id="name" class="field" type="text" maxlength="120" placeholder="Name this session (optional)" />
+      <div class="save-row">
+        <div class="segmented" role="radiogroup" aria-label="What to save">
+          <label><input type="radio" name="scope" value="window" checked /><span>This window <b id="count-window"></b></span></label>
+          <label><input type="radio" name="scope" value="all" /><span>All windows <b id="count-all"></b></span></label>
+        </div>
+        <button id="save" class="btn btn-primary" type="submit">Save</button>
+      </div>
+    </form>
+
+    <div class="toolbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input id="search" type="search" placeholder="Search sessions and tabs" aria-label="Search sessions and tabs" />
+        <kbd aria-hidden="true">/</kbd>
+      </div>
+      <div class="filters" role="group" aria-label="Show">
+        <button type="button" class="chip" data-filter="all" aria-pressed="true">All <span data-count="all"></span></button>
+        <button type="button" class="chip" data-filter="manual" aria-pressed="false">Saved <span data-count="manual"></span></button>
+        <button type="button" class="chip" data-filter="auto" aria-pressed="false">Autosaves <span data-count="auto"></span></button>
+      </div>
+    </div>
+
+    <ul id="list" class="list" aria-label="Saved sessions"></ul>
+    <div id="empty" class="empty" hidden>
+      <p class="empty-title">No sessions yet</p>
+      <p>Save this window to keep its tabs for later. Autosaves appear here too.</p>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+      <span id="toast-text"></span>
+      <button id="toast-action" class="link-btn" type="button" hidden>Undo</button>
+    </div>
+
+    <footer class="foot">
+      <span id="usage" class="credit"></span>
+      <span class="credit">Developed by <a href="https://www.asimsaleem.dev" target="_blank" rel="noopener">Asim Saleem</a></span>
+    </footer>
+
+    <script src="../lib/sessions.js"></script>
+    <script src="../lib/settings.js"></script>
+    <script src="../lib/browser.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
