@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00dca0"/>
+      <stop offset="1" stop-color="#00a67d"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)"/>
+  <!-- tab strip -->
+  <rect x="20" y="24" width="34" height="18" rx="6" fill="#ffffff"/>
+  <rect x="58" y="24" width="30" height="18" rx="6" fill="#ffffff" fill-opacity="0.5"/>
+  <!-- window -->
+  <rect x="20" y="34" width="88" height="70" rx="12" fill="#ffffff"/>
+  <rect x="32" y="52" width="36" height="8" rx="4" fill="#00a67d"/>
+  <rect x="32" y="68" width="28" height="7" rx="3.5" fill="#9fd9c7"/>
+  <rect x="32" y="82" width="34" height="7" rx="3.5" fill="#9fd9c7"/>
+  <!-- saved ribbon -->
+  <path d="M78 48 H98 V92 L88 83 L78 92 Z" fill="#063b2d" stroke="#063b2d" stroke-width="2" stroke-linejoin="round"/>
+</svg>
