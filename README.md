@@ -2,6 +2,7 @@
 
 > Save the tabs of one window or all windows as a named session, then search, restore, export or autosave them. Keeps pinned tabs and tab groups. Works in Chrome, Edge and Brave, and stays on your device.
 
+[![CI](https://github.com/asimcreative/tab-session-saver/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/tab-session-saver/actions/workflows/ci.yml)
 ![Manifest V3](https://img.shields.io/badge/manifest-v3-00a67d)
 ![License: MIT](https://img.shields.io/badge/license-MIT-00a67d)
 ![No tracking](https://img.shields.io/badge/tracking-none-00a67d)
