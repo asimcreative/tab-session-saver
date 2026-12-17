@@ -1,6 +1,8 @@
-# Tab Session Saver
+# Tab Session Saver: save and restore Chrome tab sessions and tab groups
 
-> Save the tabs of one window or all windows as a named session, then search, restore, export or autosave them. Keeps pinned tabs and tab groups. Works in Chrome, Edge and Brave, and stays on your device.
+Tab Session Saver is a free, open-source Chrome extension for anyone with too many tabs that saves the tabs of one window or all windows as a named session, then lets you search, restore, export or autosave them, with pinned tabs and tab groups kept. Built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
+
+**Install:** `git clone https://github.com/asimcreative/tab-session-saver.git`, then load the `extension` folder unpacked ([steps below](#install)). It is not on the Chrome Web Store yet.
 
 [![CI](https://github.com/asimcreative/tab-session-saver/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/tab-session-saver/actions/workflows/ci.yml)
 ![Manifest V3](https://img.shields.io/badge/manifest-v3-00a67d)
@@ -11,7 +13,7 @@ Too many tabs for today, but you will need them tomorrow? Save the window, close
 
 | Light | Dark |
 | --- | --- |
-| ![Popup in light mode](docs/popup-light.png) | ![Popup in dark mode](docs/popup-dark.png) |
+| ![Tab Session Saver popup in light mode with a saved session and its tabs, the search box and the Save button](docs/popup-light.png) | ![Tab Session Saver popup in dark mode](docs/popup-dark.png) |
 
 ## Features
 
@@ -39,7 +41,7 @@ The extension is not in a store yet. Load it unpacked:
 4. Click **Load unpacked** and pick the `extension` folder.
 5. Pin **Tab Session Saver** to the toolbar.
 
-![Options page](docs/options.png)
+![Tab Session Saver options page with autosave interval, number of autosaves to keep, export and import](docs/options.png)
 
 ## Permissions
 
@@ -55,6 +57,32 @@ No host permissions, no content scripts, no remote code and no network requests.
 ## Privacy
 
 Sessions never leave your device unless you export them yourself. There are no analytics and no servers. See [PRIVACY.md](PRIVACY.md).
+
+## FAQ
+
+### How do I save all open tabs in Chrome and restore them later?
+
+Open the popup and save the current window or all windows as a session, or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> to save the current window straight away. Restore opens each saved window again with the same tab order, pinned tabs and tab groups.
+
+### What data does the extension read, and does it send anything?
+
+It reads the address, title and pinned state of your tabs, and the name and colour of tab groups, when you save a session or an autosave runs. Sessions are stored in the browser's local extension storage on this device and never leave it unless you export them; there are no analytics, servers or network requests, and incognito windows are never saved.
+
+### How do I install it from GitHub?
+
+It is not on the Chrome Web Store yet. Clone or download this repository, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the `extension` folder. Full steps are in [Install](#install).
+
+### What are the keyboard shortcuts?
+
+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> opens the popup and <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> saves the current window without opening it. In the popup, <kbd>/</kbd> jumps to the search box. Change the shortcuts at `chrome://extensions/shortcuts`.
+
+### Which browsers are supported?
+
+Chrome, Edge and Brave version 102 or newer (Manifest V3). Firefox and Safari are not supported.
+
+### Does it save tabs automatically when the browser closes?
+
+No, because extensions are not given a reliable moment to run during shutdown. Instead it can autosave on a timer, every 5 minutes to 2 hours, keeping the last 1 to 50 autosaves.
 
 ## Development
 
