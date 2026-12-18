@@ -123,3 +123,20 @@ test('mergeImport skips exact duplicates and renames clashing ids', () => {
   assert.ok(ids.includes('abc') && ids.includes('new1'));
   assert.equal(result.sessions[0].id, 'new1', 'newest first');
 });
+
+test('imported dates in the future or out of range fall back to the import time', () => {
+  const tabs = [{ url: 'https://a.dev/' }];
+  const text = JSON.stringify([
+    { name: 'From the future', createdAt: NOW + 365 * 86400000, windows: [{ tabs }] },
+    { createdAt: 9e15, updatedAt: 9e15, windows: [{ tabs }] },
+    { name: 'Old', createdAt: NOW - 1000, updatedAt: NOW + 1000, windows: [{ tabs }] }
+  ]);
+  const [future, huge, old] = T.parseImport(text, NOW).sessions;
+  assert.equal(future.createdAt, NOW);
+  assert.equal(huge.createdAt, NOW);
+  assert.equal(huge.updatedAt, NOW);
+  assert.equal(huge.name, S.defaultName(NOW, 'manual'));
+  assert.doesNotMatch(huge.name, /NaN|undefined/);
+  assert.equal(old.createdAt, NOW - 1000);
+  assert.equal(old.updatedAt, NOW - 1000);
+});
