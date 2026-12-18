@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- Import: a session whose `createdAt` or `updatedAt` lies in the future now gets the import time instead. A future date kept the session at the top of the list for good, and a value past the largest date JavaScript can hold produced the name "undefined NaN undefined NaN, NaN:NaN".
+
 ## 1.0.1 - 2026-12-16
 
 ### Fixed

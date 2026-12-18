@@ -73,8 +73,11 @@
     const rawWindows = Array.isArray(raw.windows) ? raw.windows : Array.isArray(raw.tabs) ? [{ tabs: raw.tabs }] : [];
     const windows = rawWindows.map((w) => sanitizeWindow(w, stats)).filter((w) => w.tabs.length);
     if (!windows.length) return null;
-    const createdAt = Number.isFinite(raw.createdAt) && raw.createdAt > 0 ? raw.createdAt : now;
-    const updatedAt = Number.isFinite(raw.updatedAt) && raw.updatedAt >= createdAt ? raw.updatedAt : createdAt;
+    // A date in the future (or past what Date can hold) would sort the session
+    // above every real one forever and give it a broken "undefined NaN ..." name.
+    const pastTime = (value) => Number.isFinite(value) && value > 0 && value <= now;
+    const createdAt = pastTime(raw.createdAt) ? raw.createdAt : now;
+    const updatedAt = pastTime(raw.updatedAt) && raw.updatedAt >= createdAt ? raw.updatedAt : createdAt;
     const kind = raw.kind === 'auto' ? 'auto' : 'manual';
     return {
       id: typeof raw.id === 'string' && /^[\w-]{1,40}$/.test(raw.id) ? raw.id : S.makeId(now + stats.counter++),
