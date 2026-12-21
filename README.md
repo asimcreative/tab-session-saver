@@ -92,7 +92,7 @@ Requires Node.js 22 or newer.
 npm install
 npm test        # unit tests (node:test) for the session model, import/export and settings
 npm run smoke   # loads the extension in Chromium with Playwright and runs the full save/restore flow
-npm run zip     # packs extension/ into dist/tab-session-saver-1.0.1.zip
+npm run zip     # packs extension/ into dist/tab-session-saver-1.0.2.zip
 npm run icons   # re-renders the PNG icons from assets/icon.svg
 ```
 
