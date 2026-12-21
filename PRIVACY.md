@@ -12,7 +12,7 @@
 - Your **sessions** and **settings** in `chrome.storage.local`, which lives in your browser profile on this device. It is not synced.
 - Your **theme choice** in the extension's own local storage.
 
-Sessions stay until you delete them. Autosaves beyond the limit you set are removed automatically. Removing the extension removes all of its data.
+Sessions stay until you delete them. Autosaves beyond the limit you set are removed automatically, unless you rename them, which turns them into normal sessions. Removing the extension removes all of its data.
 
 ## What the extension sends
 

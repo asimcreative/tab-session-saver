@@ -22,7 +22,7 @@ Too many tabs for today, but you will need them tomorrow? Save the window, close
 - **Restore a single tab** into the current window, or one window of a multi-window session.
 - **Search** across session names, tab titles and URLs; matching tabs are highlighted. Press <kbd>/</kbd> to jump to the search box.
 - **Filter** saved sessions and autosaves, **rename** inline (<kbd>Enter</kbd> saves, <kbd>Esc</kbd> cancels) and **delete with undo**.
-- **Periodic autosave** with the alarms API: every 5 minutes to 2 hours, of the last used window or all windows, keeping only the last N autosaves (1 to 50). Identical snapshots are not stored twice.
+- **Periodic autosave** with the alarms API: every 5 minutes to 2 hours, of the last used window or all windows, keeping only the last N autosaves (1 to 50). Identical snapshots are not stored twice. Rename an autosave to keep it: it becomes a normal session and is no longer removed.
 - **Export** all sessions to JSON and **import** them back. Plain text lists of URLs (`url` or `url | title` per line, blank lines between windows) import too.
 - Storage usage at a glance, plus one-click cleanup of autosaves. Chrome gives extension storage about 10 MB; if a save or an autosave does not fit, the toolbar icon shows a red **!** and the popup explains that storage is full and that deleting old sessions (or keeping fewer autosaves) frees space.
 - Light, dark or system theme, full keyboard support. Open the popup with <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>.

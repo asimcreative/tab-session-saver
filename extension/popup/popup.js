@@ -220,7 +220,15 @@
         done = true;
         state.renaming = null;
         if (save && input.value.trim() && input.value.trim() !== session.name) {
-          if (await commit((list) => S.renameSession(list, session.id, input.value))) toast('Renamed.');
+          if (await commit((list) => S.renameSession(list, session.id, input.value))) {
+            if (state.filter === 'auto') {
+              // It is a normal session now; do not let it vanish from the list.
+              state.filter = 'all';
+              syncFilterButtons();
+              render();
+            }
+            toast(session.kind === 'auto' ? 'Renamed. This session is now kept until you delete it.' : 'Renamed.');
+          }
         } else {
           render();
         }
