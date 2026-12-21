@@ -192,6 +192,28 @@ async function main() {
     assert.equal(await popup.locator('.session').count(), 2);
     console.log('delete + undo: ok');
 
+    // One window of a session: tabs that cannot be opened are reported
+    await worker.evaluate(async (origin) => {
+      const tab = (url) => ({ url, title: url, pinned: false, groupId: null });
+      const bad = tab('javascript:void 0');
+      const windows = [[tab(`${origin}/alpha`), bad], [bad]].map((tabs) => ({ tabs, groups: [] }));
+      const session = self.TabSessions.createSession({ name: 'Blocked tabs', windows });
+      await self.TabSettings.updateSessions((list) => self.TabSessions.addSession(list, session));
+    }, base);
+    const blocked = popup.locator('.session', { hasText: 'Blocked tabs' });
+    await blocked.locator('.expand').click();
+    assert.deepEqual(await blocked.locator('.window-label span').allTextContents(), ['Window 1 · 2 tabs', 'Window 2 · 1 tab']);
+    for (const [index, message] of ['Opened 1 tab, 1 could not be opened.', 'The tab could not be opened.'].entries()) {
+      await blocked.locator('.window-label button').nth(index).click();
+      await popup.waitForFunction((text) => document.getElementById('toast-text').textContent === text, message);
+    }
+    await worker.evaluate(async () => {
+      const windows = await chrome.windows.getAll();
+      await chrome.windows.remove(windows[windows.length - 1].id);
+      await self.TabSettings.updateSessions((list) => list.filter((s) => s.name !== 'Blocked tabs'));
+    });
+    console.log('open one window: tabs that could not be opened are reported');
+
     // Storage full: make local writes fail the way Chrome does over the quota
     const failed = await worker.evaluate(async () => {
       const area = chrome.storage.local;
