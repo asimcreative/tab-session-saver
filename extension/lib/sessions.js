@@ -179,10 +179,16 @@
     return sortSessions([session].concat(sessions.filter((s) => s.id !== session.id)));
   }
 
+  /**
+   * Renames a session. An autosave with a name of its own becomes a manual
+   * session, so the rotation of old autosaves never deletes it.
+   */
   function renameSession(sessions, id, name, now) {
     const clean = cleanText(name, MAX_NAME);
     if (!clean) return sessions;
-    return sessions.map((s) => (s.id === id ? Object.assign({}, s, { name: clean, updatedAt: now || Date.now() }) : s));
+    return sessions.map((s) =>
+      s.id === id ? Object.assign({}, s, { name: clean, kind: 'manual', updatedAt: now || Date.now() }) : s
+    );
   }
 
   function deleteSession(sessions, id) {

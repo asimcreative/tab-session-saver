@@ -216,6 +216,17 @@ async function main() {
     assert.equal(await worker.evaluate(() => chrome.action.getBadgeText({})), '');
     console.log('storage full: autosave error shown in the popup and on the icon, cleared after the next save');
 
+    // Renaming an autosave keeps it as a normal session
+    await popup.click('.chip[data-filter="auto"]');
+    await popup.click('.session .rename');
+    await popup.fill('.rename-input', 'Kept autosave');
+    await popup.press('.rename-input', 'Enter');
+    await popup.waitForFunction(() => /kept until you delete it/.test(document.getElementById('toast-text').textContent));
+    assert.equal(await popup.locator('.session').count(), 2, 'the list shows all sessions again');
+    const kinds = await worker.evaluate(() => chrome.storage.local.get('sessions').then((r) => r.sessions.map((s) => s.kind)));
+    assert.deepEqual(kinds, ['manual', 'manual']);
+    console.log('rename an autosave: stored as a normal session');
+
     // Options: interval and limit, export, import
     const options = await context.newPage();
     await options.goto(`chrome-extension://${extensionId}/options/options.html`);

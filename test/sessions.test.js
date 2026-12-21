@@ -120,6 +120,17 @@ test('add, rename and delete return new sorted arrays', () => {
   assert.deepEqual(S.deleteSession(list, 'new').map((s) => s.id), ['old']);
 });
 
+test('a renamed autosave is kept when old autosaves are removed', () => {
+  let list = [session('research', 'auto', NOW, ['https://thesis.dev'])];
+  list = S.renameSession(list, 'research', 'Thesis', NOW + 1);
+  assert.equal(list[0].kind, 'manual');
+  for (let i = 1; i <= 3; i++) {
+    list = S.addAutosave(list, session(`auto${i}`, 'auto', NOW + i * 1000, [`https://${i}.dev`]), 2, NOW + i * 1000).sessions;
+  }
+  assert.deepEqual(list.map((s) => s.id), ['auto3', 'auto2', 'research']);
+  assert.deepEqual(S.pruneAutosaves(list, 0).map((s) => s.name), ['Thesis']);
+});
+
 test('removeTab drops the tab, then empty windows and sessions', () => {
   const s = session('x', 'manual', NOW, ['https://a.dev', 'https://b.dev']);
   let list = S.removeTab([s], 'x', 0, 0, NOW);
