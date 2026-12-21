@@ -1,6 +1,6 @@
 {
   "name": "tab-session-saver",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Chrome, Edge and Brave extension to save, search, restore, export and autosave tab sessions with tab groups. Local-only, no tracking.",
   "keywords": [

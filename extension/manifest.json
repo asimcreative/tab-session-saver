@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Tab Session Saver",
   "short_name": "Sessions",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Save the tabs of a window or all windows as named sessions, then search, restore, export or autosave them. Keeps tab groups. Local only.",
   "author": "Muhammad Asim Saleem",
   "homepage_url": "https://github.com/asimcreative/tab-session-saver",
