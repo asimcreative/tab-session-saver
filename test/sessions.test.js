@@ -190,3 +190,11 @@ test('fingerprint ignores names and times but not URLs, pins or groups', () => {
   c.windows[0].tabs[0].pinned = true;
   assert.notEqual(S.fingerprint(a), S.fingerprint(c));
 });
+
+test('the message after a restore reports tabs that did not open', () => {
+  assert.equal(S.restoreText({ opened: 3, failed: 0 }), 'Opened 3 tabs.');
+  assert.equal(S.restoreText({ opened: 1, failed: 0 }), 'Opened 1 tab.');
+  assert.equal(S.restoreText({ opened: 1, failed: 2 }), 'Opened 1 tab, 2 could not be opened.');
+  assert.equal(S.restoreText({ opened: 0, failed: 1 }), 'The tab could not be opened.');
+  assert.equal(S.restoreText({ opened: 0, failed: 4 }), 'None of the 4 tabs could be opened.');
+});

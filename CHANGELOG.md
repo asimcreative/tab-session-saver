@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Import: a session whose `createdAt` or `updatedAt` lies in the future now gets the import time instead. A future date kept the session at the top of the list for good, and a value past the largest date JavaScript can hold produced the name "undefined NaN undefined NaN, NaN:NaN".
 - A renamed autosave is no longer deleted by the autosave rotation. It kept counting as an autosave, so a session named "Thesis sources" disappeared after the next few autosaves. Renaming now turns it into a normal session, and the popup says so.
+- "Open this window" said "Opened 2 tabs." without mentioning the tabs that could not be opened, such as `file://` pages without file access; only "Restore" reported them. Both now use the same message, and it is shown as an error when nothing opened. A window with one tab is no longer labelled "1 tabs".
 
 ## 1.0.1 - 2026-12-16
 

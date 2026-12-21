@@ -146,12 +146,22 @@
     return (session.windows || []).reduce((sum, w) => sum + (w.groups ? w.groups.length : 0), 0);
   }
 
+  /** "1 tab", "12 tabs" */
+  function tabCount(n) {
+    return `${n} tab${n === 1 ? '' : 's'}`;
+  }
+
+  /** What to tell the user after a restore that returned { opened, failed }. */
+  function restoreText({ opened, failed }) {
+    if (!opened) return failed === 1 ? 'The tab could not be opened.' : `None of the ${tabCount(failed)} could be opened.`;
+    return `Opened ${tabCount(opened)}${failed ? `, ${failed} could not be opened` : ''}.`;
+  }
+
   /** "12 tabs · 2 windows · 3 groups" */
   function summary(session) {
-    const tabs = countTabs(session);
     const windows = session.windows.length;
     const groups = countGroups(session);
-    const parts = [`${tabs} tab${tabs === 1 ? '' : 's'}`];
+    const parts = [tabCount(countTabs(session))];
     if (windows > 1) parts.push(`${windows} windows`);
     if (groups) parts.push(`${groups} group${groups === 1 ? '' : 's'}`);
     return parts.join(' · ');
@@ -291,6 +301,8 @@
     createSession,
     countTabs,
     countGroups,
+    tabCount,
+    restoreText,
     summary,
     fingerprint,
     sortSessions,

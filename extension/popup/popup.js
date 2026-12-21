@@ -138,7 +138,7 @@
     session.windows.forEach((win, wi) => {
       const groups = new Map((win.groups || []).map((g) => [g.id, g]));
       const label = el('p', { className: 'window-label' }, [
-        el('span', { text: session.windows.length > 1 ? `Window ${wi + 1} · ${win.tabs.length} tabs` : `${win.tabs.length} tabs` })
+        el('span', { text: session.windows.length > 1 ? `Window ${wi + 1} · ${S.tabCount(win.tabs.length)}` : S.tabCount(win.tabs.length) })
       ]);
       if (session.windows.length > 1) {
         label.append(
@@ -398,7 +398,7 @@
     try {
       // The popup may close as soon as the new window takes focus.
       const result = await send({ type: 'restore', id: session.id });
-      toast(`Opened ${result.opened} tab${result.opened === 1 ? '' : 's'}${result.failed ? `, ${result.failed} could not be opened` : ''}.`);
+      toast(S.restoreText(result), { error: !result.opened });
     } catch (error) {
       toast(error.message, { error: true });
     }
@@ -407,7 +407,7 @@
   async function restoreWindow(session, windowIndex) {
     try {
       const result = await send({ type: 'restoreWindow', id: session.id, windowIndex });
-      toast(`Opened ${result.opened} tabs.`);
+      toast(S.restoreText(result), { error: !result.opened });
     } catch (error) {
       toast(error.message, { error: true });
     }
